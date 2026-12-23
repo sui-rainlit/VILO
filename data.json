@@ -2147,12 +2147,12 @@
       "name": "MILKY WAY COSMIC COORD",
       "cat": "s1b2",
       "rarity": "s1r4",
-      "top": "img/s1-yf2uwtop-mvaon0n0w6a.png",
-      "bottom": "img/s1-yf2uwbottom-mvaon0n3tnt.png",
-      "shoes": "img/s1-yf2uwshoes-mvaon0n4qk4.png",
+      "top": "img/s1-yf2uwtop-mxzi61sq7vn.png",
+      "bottom": "img/s1-yf2uwbottom-mxzi61st49v.png",
+      "shoes": "img/s1-yf2uwshoes-mxzi61sulai.png",
       "accs": [
        {
-        "img": "img/s1-yf2uwacc-mvaon0n5j66.png",
+        "img": "img/s1-yf2uwa0-mxzi61sz6x6.png",
         "label": "1"
        },
        {
@@ -2162,14 +2162,21 @@
       ],
       "reprints": [
        {
-        "label": "무인편",
+        "label": "스타즈",
         "accs": [],
         "need": true
        },
        {
-        "label": "스타즈",
-        "accs": [],
-        "need": true
+        "label": "온 퍼레이드",
+        "top": "img/s1-yf2uwr1top-mxzi61sw9x4.png",
+        "bottom": "img/s1-yf2uwr1bottom-mxzi61sxnc1.png",
+        "shoes": "img/s1-yf2uwr1shoes-mxzi61syw0a.png",
+        "accs": [
+         {
+          "img": "img/s1-yf2uwr1a0-mxzi61t0py5.png"
+         }
+        ],
+        "need": false
        },
        {
         "label": "앙코르",
