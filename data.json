@@ -2010,7 +2010,7 @@
        {
         "label": "무인편",
         "accs": [],
-        "need": true
+        "need": false
        },
        {
         "label": "스타즈",
