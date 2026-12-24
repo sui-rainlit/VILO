@@ -271,8 +271,8 @@ function cform(){accCtx='c';const S=curS(),P=partsOf(S),one=S.mode==='single',m=
  +'<label class="l">이름</label><input type="text" data-cf="name" value="'+esc(ci.name)+'">'
  
  +'<label class="l">'+esc(S.catLabel||'분류')+'</label>'+sel(S.cats,ci.cat,'cat','선택')+'<label class="l">레어도</label>'+sel(S.rarities,ci.rarity,'rarity','선택')
- +'<h3>원본 (첫 사진 필수'+(one?', 드레시아는 없어도 돼요':'')+')</h3>'+pk(ci.parts,'o')+(one?'':accForm(ci.parts,'o',todoOn(S)))
- +(one?'':ci.reprints.map((r,n)=>'<div class="crb"><label class="l">복각 이름 (예: 2026 복각)</label><input type="text" data-crl="'+n+'" value="'+esc(r.label)+'">'+pk(r.parts,'r'+n)+accForm(r.parts,'r'+n,todoOn(S))+(todoOn(S)?'<label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px"><input type="checkbox" data-cchk="rp:'+n+'"'+(r.need?' checked':'')+'> 이 복각 구매 필요</label>':'')+'<p style="margin:8px 0 0"><button class="b r s" data-ct="crr" data-n="'+n+'">이 복각 삭제</button></p></div>').join('')+'<p><button class="b g" data-ct="car">+ 복각 버전 추가</button></p>')
+ +'<h3>원본 (첫 사진 필수'+(one?', 드레시아는 없어도 돼요':'')+')</h3>'+(one?'':'<label class="l">이 버전의 이름 (비우면 “원본”)</label><input type="text" data-cf="origLabel" value="'+esc(ci.origLabel||'')+'" placeholder="예: 기본, 무인편">')+pk(ci.parts,'o')+(one?'':accForm(ci.parts,'o',todoOn(S)))
+ +(one?'':ci.reprints.map((r,n)=>'<div class="crb"><label class="l">버전 이름 (예: 무인편 복각, 2026 복각)</label><input type="text" data-crl="'+n+'" value="'+esc(r.label)+'">'+pk(r.parts,'r'+n)+accForm(r.parts,'r'+n,todoOn(S))+(todoOn(S)?'<label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px"><input type="checkbox" data-cchk="rp:'+n+'"'+(r.need?' checked':'')+'> 이 복각 구매 필요</label>':'')+'<p style="margin:8px 0 0"><button class="b r s" data-ct="crr" data-n="'+n+'">이 복각 삭제</button></p></div>').join('')+'<p><button class="b g" data-ct="car">+ 복각 버전 추가</button></p>')
  +'<p style="margin-top:16px"><button class="b" data-ct="csave">저장</button> '+(ex?'<button class="b r" data-ct="cdel">삭제</button>':'')+'</p></div></div>';
  const c=m.querySelector('.csh');if(c)c.scrollTop=sc}
 const cpo=ref=>{const[a,k]=ref.split(':');return[a==='o'?ci.parts:ci.reprints[+a.slice(1)].parts,k]};
@@ -284,7 +284,7 @@ async function csaveItem(){const S=curS(),sid=S.id,P=partsOf(S);
   for(const t of tg){const A=t.o.accs||[];for(let n=0;n<A.length;n++){if(A[n].img instanceof File){status('사진 업로드 중 ('+(++dn)+'/'+tot+')');A[n].img=await uploadFile(A[n].img,sid+'-'+ci.id.slice(-5)+t.pre+'a'+n)}}}
   const pk=o=>{const r={};P.forEach(([k])=>{if(typeof o[k]==='string'&&o[k])r[k]=o[k]});return r};
   const cl=o=>S.mode==='single'?[]:(o.accs||[]).filter(a=>a.img||(a.label||'').trim()||a.need).map(a=>{const q={};if(typeof a.img==='string'&&a.img)q.img=a.img;if((a.label||'').trim())q.label=a.label.trim();if(a.need&&todoOn(S))q.need=true;return q});
-  const it=Object.assign({id:ci.id,name:ci.name.trim(),cat:ci.cat,rarity:ci.rarity},pk(ci.parts),{accs:cl(ci.parts)},{reprints:(S.mode==='single'?[]:ci.reprints).map(r=>Object.assign({label:r.label.trim()},pk(r.parts),{accs:cl(r.parts)},todoOn(S)?{need:!!r.need}:{}))});
+  const it=Object.assign({id:ci.id,name:ci.name.trim(),cat:ci.cat,rarity:ci.rarity},(S.mode!=='single'&&(ci.origLabel||'').trim()?{origLabel:ci.origLabel.trim()}:{}),pk(ci.parts),{accs:cl(ci.parts)},{reprints:(S.mode==='single'?[]:ci.reprints).map(r=>Object.assign({label:r.label.trim()},pk(r.parts),{accs:cl(r.parts)},todoOn(S)?{need:!!r.need}:{}))});
   status('목록 저장 중…');let old=null;
   await commitData(d=>{const s=d.coord.series.find(x=>x.id===sid);s.items=s.items||[];const i=s.items.findIndex(x=>x.id===it.id);old=i>=0?s.items[i]:null;if(i>=0)s.items[i]=it;else s.items.push(it)},'save coord');
   if(old){const keep=new Set(cpaths(it));for(const p of cpaths(old))if(!keep.has(p))await delFile(p)}});
@@ -301,9 +301,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ct]'
   const gone=(l,id)=>id&&!l.find(x=>x.id===id);const bad=(S.items||[]).find(i=>gone(cats,i.cat)||gone(rars,i.rarity));if(bad){toast('“'+bad.name+'” 등이 쓰고 있는 분류는 지울 수 없어요');return}
   const ratio=(cd.ratio||'').trim()||'180/262',lab=(cd.catLabel||'').trim()||'분류';
   const ok=await run('저장 중…',async()=>{await commitData(x=>{const s=x.coord.series.find(y=>y.id===sid);s.ratio=ratio;s.catLabel=lab;s.cats=cats;s.rarities=rars},'update coord settings')});if(ok){cd=null;renderCoord();toast('저장했어요')}return}
- if(k==='cnew'){ci={id:uid('c'),name:'',cat:'',rarity:'',parts:{accs:[]},reprints:[]};cform();return}
+ if(k==='cnew'){ci={id:uid('c'),name:'',cat:'',rarity:'',origLabel:'',parts:{accs:[]},reprints:[]};cform();return}
  if(k==='cedit'){const i=(curS().items||[]).find(x=>x.id===d.id),P=partsOf(curS()),pk=o=>{const r={};P.forEach(([q])=>{if(typeof o[q]==='string'&&o[q])r[q]=o[q]});return r};
-  ci={id:i.id,name:i.name,cat:i.cat||'',rarity:i.rarity||'',parts:Object.assign(pk(i),{accs:normAccs(i,true).map(a=>Object.assign({},a))}),reprints:(i.reprints||[]).map(r=>({label:r.label||'',need:!!r.need,parts:Object.assign(pk(r),{accs:normAccs(r,false).map(a=>Object.assign({},a))})}))};cform();return}
+  ci={id:i.id,name:i.name,cat:i.cat||'',rarity:i.rarity||'',origLabel:i.origLabel||'',parts:Object.assign(pk(i),{accs:normAccs(i,true).map(a=>Object.assign({},a))}),reprints:(i.reprints||[]).map(r=>({label:r.label||'',need:!!r.need,parts:Object.assign(pk(r),{accs:normAccs(r,false).map(a=>Object.assign({},a))})}))};cform();return}
  if(k==='ccancel'){ci=null;mbox().innerHTML='';return}
  if(k==='crm'){const[o,q]=cpo(d.ref);delete o[q];cform();return}
  if(k==='crr'){ci.reprints.splice(n,1);cform();return}
@@ -399,8 +399,8 @@ function uform(){accCtx='u';const m=mbox(),ex=((unitList()[us]||{}).coords||[]).
  m.innerHTML='<div class="cov"><div class="csh"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+(ex?'유닛 코디 수정':'유닛 코디 추가')+'</b><button class="b g s" data-ut="uccancel">취소</button></div>'
  +'<label class="l">코디 이름</label><input type="text" data-uf="name" value="'+esc(uf.name)+'">'
  +'<label class="l">종류</label><select data-uf="kind"><option value="parts"'+(uf.kind==='parts'?' selected':'')+'>상의·하의·슈즈·악세 (4파츠)</option><option value="square"'+(sq?' selected':'')+'>스윙 + 드레시아 (정사각형 2장)</option></select>'
- +'<h3>원본 (첫 사진 필수'+(sq?', 드레시아는 없어도 돼요':'')+')</h3>'+pk(uf.parts,'o')+(sq?'':accForm(uf.parts,'o',false))
- +uf.reprints.map((r,n)=>'<div class="crb"><label class="l">복각 이름 (예: 2026 복각)</label><input type="text" data-ufl="'+n+'" value="'+esc(r.label)+'">'+pk(r.parts,'r'+n)+(sq?'':accForm(r.parts,'r'+n,false))+'<p style="margin:8px 0 0"><button class="b r s" data-ut="ucrr" data-n="'+n+'">이 복각 삭제</button></p></div>').join('')
+ +'<h3>원본 (첫 사진 필수'+(sq?', 드레시아는 없어도 돼요':'')+')</h3>'+(sq?'':'<label class="l">이 버전의 이름 (비우면 “원본”)</label><input type="text" data-uf="origLabel" value="'+esc(uf.origLabel||'')+'" placeholder="예: 기본, 무인편">')+pk(uf.parts,'o')+(sq?'':accForm(uf.parts,'o',false))
+ +uf.reprints.map((r,n)=>'<div class="crb"><label class="l">버전 이름 (예: 무인편 복각, 2026 복각)</label><input type="text" data-ufl="'+n+'" value="'+esc(r.label)+'">'+pk(r.parts,'r'+n)+(sq?'':accForm(r.parts,'r'+n,false))+'<p style="margin:8px 0 0"><button class="b r s" data-ut="ucrr" data-n="'+n+'">이 복각 삭제</button></p></div>').join('')
  +'<p><button class="b g" data-ut="ucar">+ 복각 버전 추가</button></p>'
  +'<p style="margin-top:16px"><button class="b" data-ut="ucsave">저장</button> '+(ex?'<button class="b r" data-ut="ucdel">삭제</button>':'')+'</p></div></div>'}
 const ufo=ref=>{const[a,k]=ref.split(':');return[a==='o'?uf.parts:uf.reprints[+a.slice(1)].parts,k]};
@@ -424,8 +424,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ut]'
  if(k==='udel'){if(!t.dataset.c){t.dataset.c=1;t.textContent='한 번 더 누르면 삭제';return}
   const sid=ud.id;let old=null;const ok=await run('삭제 중…',async()=>{await commitData(x=>{old=x.unit.units.find(z=>z.id===sid)||null;x.unit.units=x.unit.units.filter(z=>z.id!==sid)},'delete unit');if(old)for(const p of upaths(old))await delFile(p)});
   if(ok){ud=null;us=0;renderUnit()}return}
- if(k==='ucnew'){uf={id:uid('k'),name:'',kind:'parts',parts:{accs:[]},reprints:[]};uform();return}
- if(k==='ucedit'){const c=(unitList()[us].coords||[]).find(z=>z.id===d.id),pk=o=>{const r={};KEY4.forEach(q=>{if(o[q])r[q]=o[q]});r.accs=normAccs(o,false).map(a=>Object.assign({},a));return r};uf={id:c.id,name:c.name,kind:c.kind||'parts',parts:pk(c),reprints:(c.reprints||[]).map(r=>({label:r.label||'',parts:pk(r)}))};uform();return}
+ if(k==='ucnew'){uf={id:uid('k'),name:'',kind:'parts',origLabel:'',parts:{accs:[]},reprints:[]};uform();return}
+ if(k==='ucedit'){const c=(unitList()[us].coords||[]).find(z=>z.id===d.id),pk=o=>{const r={};KEY4.forEach(q=>{if(o[q])r[q]=o[q]});r.accs=normAccs(o,false).map(a=>Object.assign({},a));return r};uf={id:c.id,name:c.name,kind:c.kind||'parts',origLabel:c.origLabel||'',parts:pk(c),reprints:(c.reprints||[]).map(r=>({label:r.label||'',parts:pk(r)}))};uform();return}
  if(k==='uccancel'){uf=null;mbox().innerHTML='';return}
  if(k==='ucrm'){const[o,q]=ufo(d.ref);delete o[q];uform();return}
  if(k==='ucar'){uf.reprints.push({label:'',parts:{accs:[]}});uform();return}
@@ -437,7 +437,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ut]'
    for(const g of tg){const A=g.o.accs||[];for(let n=0;n<A.length;n++){if(A[n].img instanceof File){status('사진 업로드 중 ('+(++dn)+'/'+tot+')');A[n].img=await uploadFile(A[n].img,'unit-'+sid.slice(-4)+uf.id.slice(-4)+g.pre+'a'+n)}}}
    const pk=o=>{const r={};P.forEach(([q])=>{if(typeof o[q]==='string'&&o[q])r[q]=o[q]});return r};
    const cl=o=>uf.kind==='square'?[]:(o.accs||[]).filter(a=>a.img||(a.label||'').trim()).map(a=>{const q={};if(typeof a.img==='string'&&a.img)q.img=a.img;if((a.label||'').trim())q.label=a.label.trim();return q});
-   const it=Object.assign({id:uf.id,name:uf.name.trim(),kind:uf.kind},pk(uf.parts),{accs:cl(uf.parts)},{reprints:uf.reprints.map(r=>Object.assign({label:r.label.trim()},pk(r.parts),{accs:cl(r.parts)}))});status('저장 중…');let old=null;
+   const it=Object.assign({id:uf.id,name:uf.name.trim(),kind:uf.kind},(uf.kind!=='square'&&(uf.origLabel||'').trim()?{origLabel:uf.origLabel.trim()}:{}),pk(uf.parts),{accs:cl(uf.parts)},{reprints:uf.reprints.map(r=>Object.assign({label:r.label.trim()},pk(r.parts),{accs:cl(r.parts)}))});status('저장 중…');let old=null;
    await commitData(x=>{const y=x.unit.units.find(z=>z.id===sid);y.coords=y.coords||[];const i=y.coords.findIndex(z=>z.id===it.id);old=i>=0?y.coords[i]:null;if(i>=0)y.coords[i]=it;else y.coords.push(it)},'save unit coord');
    if(old){const keep=new Set(ucp(it));for(const p of ucp(old))if(!keep.has(p))await delFile(p)}});
   if(ok){uf=null;mbox().innerHTML='';renderUnit();toast('저장했어요. 사이트에는 1~2분 뒤 반영돼요')}return}
